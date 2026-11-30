@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "./supabase";
 
-export type Status = "green" | "red" | "yellow";
+export type Status = "green" | "red" | "yellow" | "hold";
 export type Chair = { id: number; table_number: number; status: Status; away_started_at: string | null; updated_at: string };
 export type StaffLog = { id: number; chair_id: number; message: string; created_at: string; handled_at: string | null };
 export type ChairEvent = { id: number; chair_id: number; from_status: Status; to_status: Status; reason: string; created_at: string };
 
-export const statusLabel: Record<Status, string> = { green: "빈자리", red: "사용 중", yellow: "자리 비움" };
+export const statusLabel: Record<Status, string> = { green: "빈자리", red: "사용 중", yellow: "자리 비움", hold: "직원 확인 대기" };
 
 type Ctx = {
   ready: boolean;
@@ -27,6 +27,22 @@ type Ctx = {
   resetDemo: () => Promise<void>;
   addChair: () => Promise<void>;
   removeChair: () => Promise<void>;
+  requireConfirm: boolean;
+  setRequireConfirm: (on: boolean) => Promise<void>;
+  handleAll: () => Promise<void>;
+  unlocked: boolean;
+  unlock: (pin: string) => Promise<string>;
+  lock: () => void;
+  changePin: (oldPin: string, newPin: string) => Promise<string>;
+};
+
+const pinMessage: Record<string, string> = {
+  bad_pin: "PIN이 맞지 않아요.",
+  locked: "PIN을 여러 번 틀려서 30초 동안 막혀 있어요.",
+  invalid: "새 PIN은 숫자 4~8자리여야 해요.",
+  in_use: "마지막 번호 의자가 비어 있을 때만 지울 수 있어요.",
+  last: "의자는 최소 한 개 있어야 해요.",
+  too_many: "의자는 최대 200개까지 만들 수 있어요.",
 };
 
 const SeatsContext = createContext<Ctx | null>(null);
@@ -45,6 +61,8 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [requireConfirm, setReq] = useState(true);
+  const [pin, setPin] = useState(() => sessionStorage.getItem("staff-pin") ?? "");
   const offset = useRef(0);
   const lastExpire = useRef(0);
 
@@ -52,7 +70,7 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
     const t0 = Date.now();
     const [c, s, l, e, t] = await Promise.all([
       supabase.from("chairs").select("*").order("id"),
-      supabase.from("app_settings").select("demo_mode, away_minutes").eq("id", 1).maybeSingle(),
+      supabase.from("app_settings").select("demo_mode, away_minutes, require_confirm").eq("id", 1).maybeSingle(),
       supabase.from("staff_logs").select("*").order("id", { ascending: false }).limit(50),
       supabase.from("chair_events").select("*").order("id", { ascending: false }).limit(60),
       supabase.rpc("server_now"),
@@ -66,6 +84,7 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
     setChairs(c.data as Chair[]);
     setDemoState(s.data?.demo_mode ?? true);
     setMinutesState(s.data?.away_minutes ?? 20);
+    setReq(s.data?.require_confirm ?? true);
     setLogs(l.data as StaffLog[]);
     setEvents(e.data as ChairEvent[]);
     setError(null);
@@ -123,6 +142,24 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
     [load],
   );
 
+  const lock = useCallback(() => {
+    sessionStorage.removeItem("staff-pin");
+    setPin("");
+  }, []);
+
+  const staffAct = useCallback(
+    async (fn: (pin: string) => PromiseLike<{ data: unknown; error: unknown }>) => {
+      const { data, error: err } = await fn(pin);
+      if (err) setError("저장하지 못했어요. 다시 눌러 주세요.");
+      else if (data === "bad_pin") {
+        lock();
+        setError("PIN이 맞지 않아 잠갔어요. 다시 입력해 주세요.");
+      } else setError(data && data !== "ok" ? (pinMessage[String(data)] ?? "처리하지 못했어요.") : null);
+      await load();
+    },
+    [pin, load, lock],
+  );
+
   const value = useMemo<Ctx>(
     () => ({
       ready,
@@ -139,23 +176,47 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
       tap: (id) => act(() => supabase.rpc("tap_chair", { p_id: id })),
       setDemo: async (on) => {
         setDemoState(on);
-        await act(() => supabase.rpc("set_demo_mode", { p_on: on }));
+        await staffAct((p) => supabase.rpc("set_demo_mode", { p_on: on, p_pin: p }));
       },
       setMinutes: async (m) => {
         const v = Math.max(1, Math.min(180, m));
         setMinutesState(v);
-        await act(() => supabase.rpc("set_away_minutes", { p_min: v }));
+        await staffAct((p) => supabase.rpc("set_away_minutes", { p_min: v, p_pin: p }));
       },
-      handleLog: (id) => act(() => supabase.rpc("handle_log", { p_id: id })),
-      resetDemo: () => act(() => supabase.rpc("reset_demo")),
-      addChair: () => act(() => supabase.rpc("add_chair")),
-      removeChair: async () => {
-        const { error: err } = await supabase.rpc("remove_chair");
-        setError(err ? "마지막 번호 의자가 사용 중이거나 마지막 한 개라서 지울 수 없어요. 빈 의자(초록불)일 때만 지울 수 있어요." : null);
-        await load();
+      handleLog: (id) => staffAct((p) => supabase.rpc("handle_log", { p_id: id, p_pin: p })),
+      handleAll: () => staffAct((p) => supabase.rpc("handle_all_logs", { p_pin: p })),
+      resetDemo: () => staffAct((p) => supabase.rpc("reset_demo", { p_pin: p })),
+      addChair: () => staffAct((p) => supabase.rpc("add_chair", { p_pin: p })),
+      removeChair: () => staffAct((p) => supabase.rpc("remove_chair", { p_pin: p })),
+      requireConfirm,
+      setRequireConfirm: async (on) => {
+        setReq(on);
+        await staffAct((p) => supabase.rpc("set_require_confirm", { p_on: on, p_pin: p }));
+      },
+      unlocked: pin !== "",
+      unlock: async (v) => {
+        const { data, error: err } = await supabase.rpc("verify_pin", { p_pin: v });
+        if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
+        if (data === "ok") {
+          sessionStorage.setItem("staff-pin", v);
+          setPin(v);
+          return "";
+        }
+        return pinMessage[String(data)] ?? "PIN을 확인하지 못했어요.";
+      },
+      lock,
+      changePin: async (o, n) => {
+        const { data, error: err } = await supabase.rpc("change_pin", { p_old: o, p_new: n });
+        if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
+        if (data === "ok") {
+          sessionStorage.setItem("staff-pin", n);
+          setPin(n);
+          return "";
+        }
+        return pinMessage[String(data)] ?? "바꾸지 못했어요.";
       },
     }),
-    [ready, error, chairs, logs, events, demo, minutes, limitMs, now, remainingMs, act],
+    [ready, error, chairs, logs, events, demo, minutes, limitMs, now, remainingMs, act, staffAct, requireConfirm, pin, lock],
   );
 
   return <SeatsContext.Provider value={value}>{children}</SeatsContext.Provider>;

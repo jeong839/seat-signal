@@ -1,28 +1,95 @@
-import { Lamp, AwayTimeControl, SeatCountControl } from "../components/Chair";
+import { useEffect, useRef, useState } from "react";
+import { Lamp, AwayTimeControl, SeatCountControl, StaffGate } from "../components/Chair";
 import { fmtRemain, fmtTime, statusLabel, useSeats } from "../lib/seats";
 
+function beep() {
+  try {
+    const ctx = new AudioContext();
+    [0, 0.25].forEach((t) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.2, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.2);
+    });
+    setTimeout(() => ctx.close(), 800);
+  } catch {
+    /* 소리를 못 내는 기기 */
+  }
+}
+
+function PinChange() {
+  const { changePin, lock } = useSeats();
+  const [o, setO] = useState("");
+  const [n, setN] = useState("");
+  const [msg, setMsg] = useState("");
+  const inp = "h-10 w-32 rounded-lg bg-[#0e1012] px-3 text-center tracking-widest ring-1 ring-[#4a5258]";
+  return (
+    <section className="rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
+      <h2 className="mb-2 font-bold">PIN 바꾸기</h2>
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await changePin(o, n);
+          setMsg(r || "PIN을 바꿨어요.");
+          setO("");
+          setN("");
+        }}
+      >
+        <label className="text-sm">현재 PIN<input type="password" inputMode="numeric" value={o} onChange={(e) => setO(e.target.value)} className={`${inp} mt-1 block`} /></label>
+        <label className="text-sm">새 PIN (숫자 4~8자리)<input type="password" inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} className={`${inp} mt-1 block`} /></label>
+        <button type="submit" className="h-10 rounded-lg bg-[#f1efe8] px-4 text-sm font-bold text-[#14171a]">바꾸기</button>
+        <button type="button" onClick={lock} className="h-10 rounded-lg bg-[#2a3034] px-4 text-sm font-semibold">잠그기</button>
+      </form>
+      {msg && <p role="status" className="mt-2 text-sm text-[#9aa09b]">{msg}</p>}
+    </section>
+  );
+}
+
 export default function Staff() {
-  const { chairs, logs, events, remainingMs, handleLog } = useSeats();
+  const { chairs, logs, events, remainingMs, handleLog, handleAll, unlocked, requireConfirm, setRequireConfirm } = useSeats();
+  const [sound, setSound] = useState(false);
+  const seen = useRef<number | null>(null);
+  const maxId = logs.reduce((m, l) => Math.max(m, l.id), 0);
+  useEffect(() => {
+    if (seen.current !== null && maxId > seen.current && sound) beep();
+    seen.current = maxId;
+  }, [maxId, sound]);
   const away = chairs.filter((c) => c.status === "yellow");
   const pending = logs.filter((l) => !l.handled_at);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-black tracking-tight">직원 화면</h1>
-      <AwayTimeControl />
-      <SeatCountControl />
+      <StaffGate>
+        <AwayTimeControl />
+        <SeatCountControl />
+        <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
+          <input type="checkbox" className="size-5 accent-[#ffb81c]" checked={requireConfirm} onChange={(e) => setRequireConfirm(e.target.checked)} />
+          <span><span className="font-bold">시간이 지나면 직원이 확인한 뒤 빈자리로 바꾸기</span><span className="block text-xs text-[#9aa09b]">끄면 시간이 지나는 즉시 초록불이 돼요.</span></span>
+        </label>
+      </StaffGate>
 
       <section className="rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
-        <h2 className="mb-2 font-bold">소지품 보관이 필요한 의자 <span className="text-[#ffb81c]">{pending.length}</span></h2>
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h2 className="font-bold">소지품 보관이 필요한 의자 <span className="text-[#ffb81c]">{pending.length}</span></h2>
+          <button type="button" onClick={() => { setSound(!sound); if (!sound) beep(); }} aria-pressed={sound} className="ml-auto rounded-lg bg-[#2a3034] px-3 py-2 text-sm font-semibold">{sound ? "알림음 켜짐" : "알림음 꺼짐"}</button>
+          {pending.length > 0 && <button type="button" onClick={handleAll} disabled={!unlocked} className="rounded-lg bg-[#f1efe8] px-3 py-2 text-sm font-bold text-[#14171a] disabled:opacity-40">전체 처리 완료</button>}
+        </div>
+        {!unlocked && <div className="mb-3"><StaffGate>{null}</StaffGate></div>}
         {pending.length === 0 ? (
           <p className="text-sm text-[#9aa09b]">처리할 의자가 없어요.</p>
         ) : (
           <ul className="space-y-2">
             {pending.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#2a2314] p-3">
-                <Lamp status="yellow" size={16} />
+                <Lamp status="hold" size={16} />
                 <span className="font-semibold">{l.message}</span>
                 <span className="text-xs tabular-nums text-[#9aa09b]">{fmtTime(l.created_at)}</span>
-                <button type="button" onClick={() => handleLog(l.id)} className="ml-auto rounded-lg bg-[#f1efe8] px-4 py-2 text-sm font-bold text-[#14171a]">처리 완료</button>
+                <button type="button" onClick={() => handleLog(l.id)} disabled={!unlocked} className="ml-auto disabled:opacity-40 rounded-lg bg-[#f1efe8] px-4 py-2 text-sm font-bold text-[#14171a]">처리 완료</button>
               </li>
             ))}
           </ul>
@@ -62,6 +129,7 @@ export default function Staff() {
           </ul>
         )}
       </section>
+      {unlocked && <PinChange />}
     </div>
   );
 }

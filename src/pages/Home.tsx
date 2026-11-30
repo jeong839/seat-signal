@@ -46,18 +46,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-label="운영 규칙" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="운영 규칙" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["green", "초록불", "비어 있어요. 바로 앉으세요."],
           ["red", "빨간불", "누가 앉아 있어요."],
-          ["yellow", "노란불", `자리를 비웠어요. ${demo ? "10초" : `${minutes}분`} 안에 돌아오지 않으면 빈자리가 돼요.`],
+          ["yellow", "노란불", `자리를 비웠어요. ${demo ? "10초" : `${minutes}분`} 안에 돌아오지 않으면 직원이 확인해요.`],
+          ["hold", "파란불", "직원이 소지품을 확인하는 중이에요. 곧 빈자리가 돼요."],
         ].map(([s, t, d]) => (
           <div key={s} className="flex gap-3 rounded-xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
             <Lamp status={s as "green"} size={22} />
             <div><div className="font-bold">{t}</div><div className="text-sm text-[#9aa09b]">{d}</div></div>
           </div>
         ))}
-        <p className="rounded-xl bg-[#1d2124] p-4 text-sm text-[#9aa09b] ring-1 ring-[#2c3236] sm:col-span-3">
+        <p className="rounded-xl bg-[#1d2124] p-4 text-sm text-[#9aa09b] ring-1 ring-[#2c3236] sm:col-span-2 lg:col-span-4">
           직원이 확인한 뒤 소지품을 지정된 보관 바구니로 옮겨요. 돌아오시면 직원에게 말씀해 주세요. (제한 시간 {Math.round(limitMs / 1000) >= 60 ? `${limitMs / 60000}분` : `${limitMs / 1000}초`})
         </p>
       </section>

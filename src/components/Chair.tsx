@@ -122,24 +122,27 @@ export function AwayTimeControl() {
 }
 
 export function StaffGate({ children, title = "직원 PIN" }: { children: React.ReactNode; title?: string }) {
-  const { unlocked, unlock } = useSeats();
+  const { unlocked, unlock, resetPin } = useSeats();
+  const [reset, setReset] = useState(false);
+  const [code, setCode] = useState("");
   const [pin, setPin] = useState("");
   const [msg, setMsg] = useState("");
   if (unlocked) return <>{children}</>;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg(await unlock(pin));
+    setMsg(reset ? await resetPin(code, pin) : await unlock(pin));
     setPin("");
   };
   return (
     <form onSubmit={submit} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
       <label className="flex flex-wrap items-center gap-3">
-        <span className="font-bold">{title}를 입력하면 설정과 처리를 할 수 있어요</span>
+        <span className="font-bold">{reset ? "직원 코드와 새 PIN(숫자 4~8자리)을 입력하세요" : `${title}를 입력하면 설정과 처리를 할 수 있어요`}</span>
+        {reset && <input autoComplete="off" aria-label="직원 코드" placeholder="직원 코드" value={code} onChange={(e) => setCode(e.target.value)} className="h-11 w-44 rounded-xl bg-[#0e1012] px-3 ring-1 ring-[#4a5258] focus:outline-none focus:ring-2 focus:ring-[#ffb81c]" />}
         <input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} className="h-11 w-32 rounded-xl bg-[#0e1012] px-3 text-center text-xl tracking-widest ring-1 ring-[#4a5258] focus:outline-none focus:ring-2 focus:ring-[#ffb81c]" />
       </label>
       <button type="submit" className="h-11 rounded-xl bg-[#f1efe8] px-5 font-bold text-[#14171a]">확인</button>
       {msg && <p role="alert" className="w-full text-sm text-[#ffb3ad]">{msg}</p>}
-      <p className="w-full text-xs text-[#9aa09b]">처음 PIN은 1234예요. 직원 화면 맨 아래에서 바꿀 수 있어요.</p>
+      <button type="button" onClick={() => { setReset(!reset); setMsg(""); }} className="w-full text-left text-xs text-[#9aa09b] underline">{reset ? "원래 PIN으로 입력할래요" : "PIN을 잊었거나 새로 정하고 싶어요 (직원 코드 필요)"}</button>
     </form>
   );
 }

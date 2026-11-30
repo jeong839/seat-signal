@@ -34,6 +34,7 @@ type Ctx = {
   unlock: (pin: string) => Promise<string>;
   lock: () => void;
   changePin: (oldPin: string, newPin: string) => Promise<string>;
+  resetPin: (code: string, newPin: string) => Promise<string>;
   changeSignupCode: (code: string) => Promise<string>;
 };
 
@@ -206,6 +207,16 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
         return pinMessage[String(data)] ?? "PIN을 확인하지 못했어요.";
       },
       lock,
+      resetPin: async (c, n) => {
+        const { data, error: err } = await supabase.rpc("reset_pin", { p_code: c.trim(), p_new: n });
+        if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
+        if (data === "ok") {
+          sessionStorage.setItem("staff-pin", n);
+          setPin(n);
+          return "";
+        }
+        return data === "bad_code" ? "직원 코드가 맞지 않아요." : (pinMessage[String(data)] ?? "바꾸지 못했어요.");
+      },
       changeSignupCode: async (c) => {
         const { data, error: err } = await supabase.rpc("change_signup_code", { p_pin: pin, p_new: c.trim() });
         if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";

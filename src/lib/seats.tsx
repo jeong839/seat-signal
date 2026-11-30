@@ -47,6 +47,7 @@ const pinMessage: Record<string, string> = {
   too_many: "의자는 최대 200개까지 만들 수 있어요.",
 };
 
+const HOLD_NOTICE = "직원 확인 대기 의자는 직원 PIN을 입력한 뒤 눌러 주세요. 위쪽 잠금 칸에 PIN을 넣으면 돼요.";
 export const AUTO_LOCK_MS = 60_000;
 const SeatsContext = createContext<Ctx | null>(null);
 export const useSeats = () => {
@@ -90,7 +91,7 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
     setReq(s.data?.require_confirm ?? true);
     setLogs(l.data as StaffLog[]);
     setEvents(e.data as ChairEvent[]);
-    setError(null);
+    setError((e) => (e === HOLD_NOTICE ? e : null));
     setReady(true);
   }, []);
 
@@ -191,7 +192,18 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
       now,
       free: chairs.filter((c) => c.status === "green").length,
       remainingMs,
-      tap: (id) => act(() => supabase.rpc("tap_chair", { p_id: id })),
+      tap: async (id) => {
+        if (chairs.find((c) => c.id === id)?.status === "hold") {
+          if (!pin) {
+            setError(HOLD_NOTICE);
+            setTimeout(() => setError((e) => (e === HOLD_NOTICE ? null : e)), 6000);
+            return;
+          }
+          await staffAct((p) => supabase.rpc("confirm_chair", { p_id: id, p_pin: p }));
+          return;
+        }
+        await act(() => supabase.rpc("tap_chair", { p_id: id }));
+      },
       setDemo: async (on) => {
         setDemoState(on);
         await staffAct((p) => supabase.rpc("set_demo_mode", { p_on: on, p_pin: p }));

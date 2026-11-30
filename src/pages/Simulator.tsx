@@ -10,7 +10,7 @@ export default function Simulator() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-black tracking-tight">의자 시뮬레이터</h1>
-        <p className="mt-1 text-sm text-[#9aa09b]">의자를 누르면 센서 감지를 흉내 내요. 빈 의자는 착석, 사용 중은 이석, 자리 비움은 복귀예요.</p>
+        <p className="mt-1 text-sm text-[#9aa09b]">의자를 누르면 센서 감지를 흉내 내요. 빈 의자는 착석, 사용 중은 이석, 자리 비움은 복귀예요. 파란불(직원 확인 대기)은 PIN을 푼 뒤 누르면 빈자리가 돼요.</p>
         <p className="mt-3 text-sm font-semibold tabular-nums">빈자리 {free} · 사용 중 {used} · 자리 비움 {away} · 확인 대기 {hold}</p>
       </div>
       <StaffGate>

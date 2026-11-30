@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { configured, supabase } from "./lib/supabase";
 import Login from "./pages/Login";
+import LogConsole from "./components/LogConsole";
+import { startActivityLog } from "./lib/activity";
 import { Lamp } from "./components/Chair";
 
 const tabs = [
@@ -58,6 +60,8 @@ export default function App() {
   return <Gate />;
 }
 
+startActivityLog();
+
 function Gate() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
@@ -70,6 +74,7 @@ function Gate() {
   return (
     <SeatsProvider>
       <Shell />
+      <LogConsole />
       <ScrollRestoration />
     </SeatsProvider>
   );

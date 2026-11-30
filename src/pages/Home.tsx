@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Lamp, SeatMap } from "../components/Chair";
+import { Lamp, LockNotice, SeatMap, StaffGate } from "../components/Chair";
 import { useSeats } from "../lib/seats";
 
 export default function Home() {
-  const { free, chairs, limitMs, demo, minutes } = useSeats();
+  const { free, chairs, limitMs, demo, minutes, unlocked } = useSeats();
   const [party, setParty] = useState(2);
   const ok = party <= free;
   const mins = `${minutes}분`;
@@ -16,18 +16,20 @@ export default function Home() {
       <section className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
         <div className="rounded-2xl bg-[#1d2124] p-5 ring-1 ring-[#2c3236]">
           <h1 className="text-2xl font-black tracking-tight">몇 분이세요?</h1>
+          <div className="mt-3"><StaffGate>{null}</StaffGate></div>
+          <LockNotice />
           <p className="mt-1 text-sm text-[#9aa09b]">+와 −로 인원을 맞추면 앉을 수 있는지 바로 알려 드려요.</p>
           <div className="mt-5 flex items-center justify-between gap-3" role="group" aria-label="방문 인원">
-            <button type="button" aria-label="한 명 줄이기" onClick={() => setParty((p) => Math.max(1, p - 1))} className="grid size-16 place-items-center rounded-xl bg-[#2a3034] text-3xl font-black hover:bg-[#343b40] active:scale-95">−</button>
+            <button type="button" disabled={!unlocked} aria-label="한 명 줄이기" onClick={() => setParty((p) => Math.max(1, p - 1))} className="grid size-16 place-items-center disabled:cursor-not-allowed disabled:opacity-40 rounded-xl bg-[#2a3034] text-3xl font-black hover:bg-[#343b40] active:scale-95">−</button>
             <div className="text-center" aria-live="polite">
               <span className="text-6xl font-black tabular-nums">{party}</span>
               <span className="ml-1 text-xl font-bold">명</span>
             </div>
-            <button type="button" aria-label="한 명 늘리기" onClick={() => setParty((p) => Math.min(99, p + 1))} className="grid size-16 place-items-center rounded-xl bg-[#f1efe8] text-3xl font-black text-[#14171a] active:scale-95">+</button>
+            <button type="button" disabled={!unlocked} aria-label="한 명 늘리기" onClick={() => setParty((p) => Math.min(99, p + 1))} className="grid size-16 place-items-center disabled:cursor-not-allowed disabled:opacity-40 rounded-xl bg-[#f1efe8] text-3xl font-black text-[#14171a] active:scale-95">+</button>
           </div>
           <div className="mt-3 flex gap-2">
             {[1, 2, 4, 6].map((n) => (
-              <button key={n} type="button" onClick={() => setParty(n)} className={`h-10 flex-1 rounded-lg text-sm font-bold ${party === n ? "bg-[#f1efe8] text-[#14171a]" : "bg-[#2a3034] hover:bg-[#343b40]"}`}>{n}명</button>
+              <button key={n} type="button" disabled={!unlocked} onClick={() => setParty(n)} className={`h-10 flex-1 rounded-lg text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 ${party === n ? "bg-[#f1efe8] text-[#14171a]" : "bg-[#2a3034] hover:bg-[#343b40]"}`}>{n}명</button>
             ))}
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { AwayTimeControl, SeatCountControl, SeatMap, StaffGate } from "../components/Chair";
+import { LockNotice, AwayTimeControl, SeatCountControl, SeatMap, StaffGate } from "../components/Chair";
 import { fmtTime, useSeats } from "../lib/seats";
 
 export default function Simulator() {
@@ -17,7 +17,8 @@ export default function Simulator() {
         <AwayTimeControl />
         <SeatCountControl />
       </StaffGate>
-      <SeatMap onTap={tap} />
+      <LockNotice />
+      <SeatMap onTap={unlocked ? tap : undefined} />
       <section aria-label="직원 알림 로그" className="rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-bold">직원 알림 로그</h2>

@@ -146,3 +146,13 @@ export function StaffGate({ children, title = "직원 PIN" }: { children: React.
     </form>
   );
 }
+
+export function LockNotice() {
+  const { unlocked } = useSeats();
+  if (unlocked) return null;
+  return (
+    <p role="alert" className="mt-2 rounded-xl bg-[#3a1a18] px-4 py-3 text-sm font-semibold text-[#ffb3ad]">
+      🔒 직원 PIN을 입력하기 전에는 사용할 수 없어요. 직원 화면이나 의자 시뮬레이터 위쪽 잠금 칸에서 PIN을 입력해 주세요.
+    </p>
+  );
+}

@@ -34,6 +34,7 @@ type Ctx = {
   unlock: (pin: string) => Promise<string>;
   lock: () => void;
   changePin: (oldPin: string, newPin: string) => Promise<string>;
+  changeSignupCode: (code: string) => Promise<string>;
 };
 
 const pinMessage: Record<string, string> = {
@@ -205,6 +206,13 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
         return pinMessage[String(data)] ?? "PIN을 확인하지 못했어요.";
       },
       lock,
+      changeSignupCode: async (c) => {
+        const { data, error: err } = await supabase.rpc("change_signup_code", { p_pin: pin, p_new: c.trim() });
+        if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
+        if (data === "ok") return "";
+        if (data === "bad_pin") lock();
+        return data === "invalid" ? "코드는 6자 이상이어야 해요." : (pinMessage[String(data)] ?? "바꾸지 못했어요.");
+      },
       changePin: async (o, n) => {
         const { data, error: err } = await supabase.rpc("change_pin", { p_old: o, p_new: n });
         if (err) return "오류가 났어요. 잠시 뒤 다시 시도해 주세요.";

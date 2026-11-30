@@ -50,6 +50,31 @@ function PinChange() {
   );
 }
 
+function CodeChange() {
+  const { changeSignupCode } = useSeats();
+  const [c, setC] = useState("");
+  const [msg, setMsg] = useState("");
+  return (
+    <section className="rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
+      <h2 className="mb-1 font-bold">직원 가입 코드 바꾸기</h2>
+      <p className="mb-2 text-xs text-[#9aa09b]">새 직원이 가입할 때 입력하는 코드예요. 이미 가입한 직원은 그대로 쓸 수 있어요.</p>
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await changeSignupCode(c);
+          setMsg(r || "직원 코드를 바꿨어요. 직원에게만 알려 주세요.");
+          if (!r) setC("");
+        }}
+      >
+        <label className="text-sm">새 코드 (6자 이상)<input value={c} onChange={(e) => setC(e.target.value)} autoComplete="off" className="mt-1 block h-10 w-56 rounded-lg bg-[#0e1012] px-3 ring-1 ring-[#4a5258]" /></label>
+        <button type="submit" className="h-10 rounded-lg bg-[#f1efe8] px-4 text-sm font-bold text-[#14171a]">바꾸기</button>
+      </form>
+      {msg && <p role="status" className="mt-2 text-sm text-[#9aa09b]">{msg}</p>}
+    </section>
+  );
+}
+
 export default function Staff() {
   const { chairs, logs, events, remainingMs, handleLog, handleAll, unlocked, requireConfirm, setRequireConfirm } = useSeats();
   const [sound, setSound] = useState(false);
@@ -130,6 +155,7 @@ export default function Staff() {
         )}
       </section>
       {unlocked && <PinChange />}
+      {unlocked && <CodeChange />}
     </div>
   );
 }

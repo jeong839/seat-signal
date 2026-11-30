@@ -43,7 +43,7 @@ const rpcLabel: Record<string, string> = {
   tap_chair: "의자 누르기", confirm_chair: "확인 대기 의자 처리", add_chair: "의자 추가", remove_chair: "의자 삭제",
   set_away_minutes: "제한 시간 변경", set_demo_mode: "시연 모드 변경", set_require_confirm: "직원 확인 설정 변경",
   reset_demo: "시연 처음부터", handle_log: "알림 처리", handle_all_logs: "알림 전체 처리", verify_pin: "PIN 확인",
-  change_pin: "PIN 변경", reset_pin: "직원 코드로 PIN 재설정", change_signup_code: "직원 코드 변경", expire_chairs: "시간 초과 점검", server_now: "서버 시각 확인",
+  change_pin: "PIN 변경", reset_pin: "직원 코드로 PIN 재설정", change_signup_code: "직원 코드 변경", verify_super: "슈퍼 코드 확인", admin_set_pin: "슈퍼 관리자: PIN 변경", admin_set_staff_code: "슈퍼 관리자: 직원 코드 변경", admin_set_super_code: "슈퍼 관리자: 슈퍼 코드 변경", expire_chairs: "시간 초과 점검", server_now: "서버 시각 확인",
 };
 const quiet = new Set(["expire_chairs", "server_now"]);
 

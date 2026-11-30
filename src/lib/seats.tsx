@@ -47,6 +47,7 @@ const pinMessage: Record<string, string> = {
   too_many: "의자는 최대 200개까지 만들 수 있어요.",
 };
 
+export const AUTO_LOCK_MS = 60_000;
 const SeatsContext = createContext<Ctx | null>(null);
 export const useSeats = () => {
   const v = useContext(SeatsContext);
@@ -148,6 +149,21 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem("staff-pin");
     setPin("");
   }, []);
+
+  useEffect(() => {
+    if (!pin) return;
+    let t = setTimeout(lock, AUTO_LOCK_MS);
+    const reset = () => {
+      clearTimeout(t);
+      t = setTimeout(lock, AUTO_LOCK_MS);
+    };
+    const evs = ["pointerdown", "keydown", "touchstart"] as const;
+    evs.forEach((e) => window.addEventListener(e, reset));
+    return () => {
+      clearTimeout(t);
+      evs.forEach((e) => window.removeEventListener(e, reset));
+    };
+  }, [pin, lock]);
 
   const staffAct = useCallback(
     async (fn: (pin: string) => PromiseLike<{ data: unknown; error: unknown }>) => {

@@ -13,7 +13,7 @@ const tabs = [
 ];
 
 function Shell() {
-  const { ready, error, demo, minutes, setDemo, unlocked } = useSeats();
+  const { ready, error, demo, minutes, setDemo, unlocked, lock } = useSeats();
   return (
     <div className="min-h-screen bg-[#0e1012] text-[#f1efe8] [word-break:keep-all]">
       <header className="sticky top-0 z-10 border-b border-[#2c3236] bg-[#14171a]/95 backdrop-blur">
@@ -29,7 +29,8 @@ function Shell() {
               </NavLink>
             ))}
           </nav>
-          <button type="button" onClick={() => { sessionStorage.removeItem("staff-pin"); supabase.auth.signOut(); }} className="ml-auto rounded-lg bg-[#2a3034] px-3 py-2 text-sm font-semibold hover:bg-[#343b40]">로그아웃</button>
+          {unlocked && <button type="button" onClick={lock} className="ml-auto rounded-lg bg-[#ffb81c] px-3 py-2 text-sm font-bold text-[#14171a]">지금 잠그기</button>}
+          <button type="button" onClick={() => { sessionStorage.removeItem("staff-pin"); supabase.auth.signOut(); }} className={`${unlocked ? "" : "ml-auto "}rounded-lg bg-[#2a3034] px-3 py-2 text-sm font-semibold hover:bg-[#343b40]`}>로그아웃</button>
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <input type="checkbox" className="size-5 accent-[#ffb81c]" checked={demo} disabled={!unlocked} title={unlocked ? undefined : "직원 PIN을 입력하면 바꿀 수 있어요"} onChange={(e) => setDemo(e.target.checked)} />
             시연 모드 <span className="text-[#9aa09b]">({demo ? "10초" : `${minutes}분`})</span>

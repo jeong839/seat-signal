@@ -1,6 +1,9 @@
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { SeatsProvider, useSeats } from "./lib/seats";
-import { configured } from "./lib/supabase";
+import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { configured, supabase } from "./lib/supabase";
+import Login from "./pages/Login";
 import { Lamp } from "./components/Chair";
 
 const tabs = [
@@ -26,7 +29,8 @@ function Shell() {
               </NavLink>
             ))}
           </nav>
-          <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <button type="button" onClick={() => { sessionStorage.removeItem("staff-pin"); supabase.auth.signOut(); }} className="ml-auto rounded-lg bg-[#2a3034] px-3 py-2 text-sm font-semibold hover:bg-[#343b40]">로그아웃</button>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <input type="checkbox" className="size-5 accent-[#ffb81c]" checked={demo} disabled={!unlocked} title={unlocked ? undefined : "직원 PIN을 입력하면 바꿀 수 있어요"} onChange={(e) => setDemo(e.target.checked)} />
             시연 모드 <span className="text-[#9aa09b]">({demo ? "10초" : `${minutes}분`})</span>
           </label>
@@ -50,6 +54,18 @@ export default function App() {
         </div>
       </main>
     );
+  return <Gate />;
+}
+
+function Gate() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  if (session === undefined) return <div className="min-h-screen bg-[#0e1012]" />;
+  if (!session) return <Login />;
   return (
     <SeatsProvider>
       <Shell />

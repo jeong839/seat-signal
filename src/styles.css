@@ -300,3 +300,6 @@ a, button, [role="button"], summary { transition: color 0.18s, background-color 
   .owner-fade { animation: owner-fade-in 0.2s ease-out; }
   @media (min-width: 900px) { .owner-sheet { animation-name: owner-panel-in; } }
 }
+
+:root, body { --color-field: #09090b; --color-ink: #fafafa; --color-line: #3f3f46; --color-line-strong: #71717a; --color-ring: #a1a1aa; --color-ink-3: #71717a; }
+body { background: #09090b; letter-spacing: -0.01em; }

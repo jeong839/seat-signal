@@ -46,11 +46,11 @@ export default function Login() {
     if (error) setMsg("구글 로그인을 쓸 수 없어요. 이메일로 로그인해 주세요.");
   };
 
-  const field = "mt-1 h-12 w-full rounded-xl bg-[#0e1012] px-3 ring-1 ring-[#4a5258] focus:outline-none focus:ring-2 focus:ring-[#ffb81c]";
+  const field = "mt-1 h-12 w-full rounded-lg bg-[#09090b] px-3 ring-1 ring-[#3f3f46] focus:outline-none focus:ring-2 focus:ring-[#ffb81c]";
   return (
-    <main className="grid min-h-screen place-items-center bg-[#0e1012] p-4 text-[#f1efe8] [word-break:keep-all]">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-[#1d2124] p-6 ring-1 ring-[#2c3236]">
-        <div className="flex items-center gap-2 text-xl font-black tracking-tight">
+    <main className="grid min-h-screen place-items-center bg-[#09090b] p-4 text-[#fafafa] [word-break:keep-all]">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl bg-[#0f0f12] p-6 ring-1 ring-[#27272a]">
+        <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
           <span className="flex gap-1"><Lamp status="green" size={12} /><Lamp status="yellow" size={12} /><Lamp status="red" size={12} /></span>
           seat-signal
         </div>
@@ -60,19 +60,19 @@ export default function Login() {
         {mode === "up" && (
           <label className="block text-sm">직원 코드<input required autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className={field} /></label>
         )}
-        <label className="flex items-start gap-2 text-xs text-[#9aa09b]">
+        <label className="flex items-start gap-2 text-xs text-[#a1a1aa]">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 accent-[#ffb81c]" />
           <span>
             <Link to="/terms" className="underline">이용약관</Link>과 <Link to="/privacy" className="underline">개인정보 처리방침</Link>에 동의해요{mode === "in" ? " (구글 로그인에 필요해요)" : ""}.
           </span>
         </label>
         {msg && <p role="alert" className="text-sm text-[#ffb3ad]">{msg}</p>}
-        <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-[#f1efe8] font-bold text-[#14171a] disabled:opacity-50">{mode === "in" ? "로그인" : "가입하기"}</button>
-        <button type="button" onClick={google} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2a3034] font-bold hover:bg-[#343b40]">
+        <button type="submit" disabled={busy} className="h-12 w-full rounded-lg bg-[#fafafa] font-medium text-[#09090b] disabled:opacity-50">{mode === "in" ? "로그인" : "가입하기"}</button>
+        <button type="button" onClick={google} className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#27272a] font-bold hover:bg-[#3f3f46]">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
           Google로 계속하기
         </button>
-        <button type="button" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }} className="w-full text-sm text-[#9aa09b] underline">
+        <button type="button" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }} className="w-full text-sm text-[#a1a1aa] underline">
           {mode === "in" ? "처음이세요? 직원 코드로 가입" : "이미 계정이 있어요"}
         </button>
       </form>

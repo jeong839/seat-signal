@@ -1,17 +1,17 @@
 import { Link } from "react-router";
 
-const wrap = "mx-auto min-h-screen max-w-2xl bg-[#0e1012] px-5 py-10 text-[#f1efe8] [word-break:keep-all] leading-[1.8]";
+const wrap = "mx-auto min-h-screen max-w-2xl bg-[#09090b] px-5 py-10 text-[#fafafa] [word-break:keep-all] leading-[1.8]";
 const h2 = "mt-8 mb-2 text-lg font-bold";
-const th = "border border-[#2c3236] bg-[#1d2124] px-3 py-2 text-left font-semibold";
-const td = "border border-[#2c3236] px-3 py-2 align-top";
+const th = "border border-[#27272a] bg-[#0f0f12] px-3 py-2 text-left font-semibold";
+const td = "border border-[#27272a] px-3 py-2 align-top";
 
 function Page({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className={wrap}>
-      <Link to="/" className="text-sm text-[#9aa09b] underline">← 처음으로</Link>
-      <h1 className="mt-4 text-2xl font-black tracking-tight">{title}</h1>
+      <Link to="/" className="text-sm text-[#a1a1aa] underline">← 처음으로</Link>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">{title}</h1>
       {children}
-      <p className="mt-10 text-sm text-[#9aa09b]">공고일자·시행일자: 2026년 12월 9일</p>
+      <p className="mt-10 text-sm text-[#a1a1aa]">공고일자·시행일자: 2026년 12월 9일</p>
     </main>
   );
 }
@@ -71,7 +71,7 @@ export function Privacy() {
           <tr><td className={td}>이용 중 자동 생성</td><td className={td}>로그인 시각 등 접속 기록</td><td className={td}>계정 삭제(탈퇴) 때까지</td></tr>
         </tbody>
       </table></div>
-      <p className="mt-2 text-sm text-[#9aa09b]">좌석 이력은 어떤 의자가 언제 바뀌었는지만 담고, 이용자를 식별하는 정보는 담지 않아요.</p>
+      <p className="mt-2 text-sm text-[#a1a1aa]">좌석 이력은 어떤 의자가 언제 바뀌었는지만 담고, 이용자를 식별하는 정보는 담지 않아요.</p>
 
       <h2 className={h2}>제3조 (파기 절차와 방법)</h2>
       <ul className="list-disc pl-5">
@@ -94,7 +94,7 @@ export function Privacy() {
           <tr><td className={td}>Google</td><td className={td}>이용자가 "Google로 계속하기"를 선택했을 때 본인 확인</td></tr>
         </tbody>
       </table></div>
-      <p className="mt-2 text-sm text-[#9aa09b]">위탁받은 곳이 개인정보를 안전하게 처리하는지 제26조제4항에 따라 관리·감독해요. 위탁 내용이 바뀌면 이 문서에 알려요. Vercel과 Google은 해외에서 서비스를 운영할 수 있어요(제28조의8 국외 이전).</p>
+      <p className="mt-2 text-sm text-[#a1a1aa]">위탁받은 곳이 개인정보를 안전하게 처리하는지 제26조제4항에 따라 관리·감독해요. 위탁 내용이 바뀌면 이 문서에 알려요. Vercel과 Google은 해외에서 서비스를 운영할 수 있어요(제28조의8 국외 이전).</p>
 
       <h2 className={h2}>제6조 (정보주체의 권리와 행사 방법)</h2>
       <p>이용자는 언제든 아래 권리를 행사할 수 있어요.</p>
@@ -125,7 +125,7 @@ export function Privacy() {
       <h2 className={h2}>제9조 (개인정보 보호책임자)</h2>
       <p>「개인정보 보호법」 제31조에 따라 아래 사람이 개인정보 처리와 불만 처리를 맡아요.</p>
       <p>개인정보 보호책임자: 정○○ (실명 입력) · 이메일: (이메일 입력)</p>
-      <p className="text-sm text-[#9aa09b]">권리 침해에 대한 도움이 필요하면 아래 기관에도 문의할 수 있어요: 개인정보침해신고센터 (국번 없이 118), 개인정보분쟁조정위원회 (국번 없이 1833-6972).</p>
+      <p className="text-sm text-[#a1a1aa]">권리 침해에 대한 도움이 필요하면 아래 기관에도 문의할 수 있어요: 개인정보침해신고센터 (국번 없이 118), 개인정보분쟁조정위원회 (국번 없이 1833-6972).</p>
 
       <h2 className={h2}>제10조 (처리방침의 변경)</h2>
       <p>내용이 바뀌면 시행일 7일 전부터 이 화면에 알려요. 이용자 권리에 중대한 변경이면 30일 전부터 알려요.</p>

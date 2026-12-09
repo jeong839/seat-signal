@@ -1,4 +1,4 @@
-import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { SeatsProvider, useSeats } from "./lib/seats";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -44,8 +44,8 @@ function Shell() {
         {error && <p role="alert" className="mb-4 rounded-xl bg-[#3a1a18] px-4 py-3 text-sm text-[#ffb3ad]">{error}</p>}
         {ready ? <Outlet /> : !error && <p className="py-20 text-center text-[#9aa09b]">좌석 정보를 불러오는 중이에요…</p>}
         <footer className="mt-10 flex gap-4 border-t border-[#2c3236] pt-4 text-xs text-[#9aa09b]">
-          <a href="/terms" target="_blank" rel="noreferrer" className="underline">이용약관</a>
-          <a href="/privacy" target="_blank" rel="noreferrer" className="underline">개인정보 처리방침</a>
+          <Link to="/terms" className="underline">이용약관</Link>
+          <Link to="/privacy" className="underline">개인정보 처리방침</Link>
         </footer>
       </div>
     </div>

@@ -63,7 +63,7 @@ export default function Login() {
         <label className="flex items-start gap-2 text-xs text-[#9aa09b]">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 accent-[#ffb81c]" />
           <span>
-            <Link to="/terms" target="_blank" className="underline">이용약관</Link>과 <Link to="/privacy" target="_blank" className="underline">개인정보 처리방침</Link>에 동의해요{mode === "in" ? " (구글 로그인에 필요해요)" : ""}.
+            <Link to="/terms" className="underline">이용약관</Link>과 <Link to="/privacy" className="underline">개인정보 처리방침</Link>에 동의해요{mode === "in" ? " (구글 로그인에 필요해요)" : ""}.
           </span>
         </label>
         {msg && <p role="alert" className="text-sm text-[#ffb3ad]">{msg}</p>}

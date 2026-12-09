@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { configured, supabase } from "./lib/supabase";
 import Login from "./pages/Login";
+import JoinStaff from "./pages/JoinStaff";
 import LogConsole from "./components/LogConsole";
 import { startActivityLog } from "./lib/activity";
 import { Lamp } from "./components/Chair";
@@ -42,6 +43,10 @@ function Shell() {
       <div className="mx-auto max-w-5xl px-4 py-6">
         {error && <p role="alert" className="mb-4 rounded-xl bg-[#3a1a18] px-4 py-3 text-sm text-[#ffb3ad]">{error}</p>}
         {ready ? <Outlet /> : !error && <p className="py-20 text-center text-[#9aa09b]">좌석 정보를 불러오는 중이에요…</p>}
+        <footer className="mt-10 flex gap-4 border-t border-[#2c3236] pt-4 text-xs text-[#9aa09b]">
+          <a href="/terms" target="_blank" rel="noreferrer" className="underline">이용약관</a>
+          <a href="/privacy" target="_blank" rel="noreferrer" className="underline">개인정보 처리방침</a>
+        </footer>
       </div>
     </div>
   );
@@ -71,6 +76,16 @@ function Gate() {
   }, []);
   if (session === undefined) return <div className="min-h-screen bg-[#0e1012]" />;
   if (!session) return <Login />;
+  return <StaffCheck />;
+}
+
+function StaffCheck() {
+  const [member, setMember] = useState<boolean | null>(null);
+  useEffect(() => {
+    supabase.rpc("is_staff").then(({ data }) => setMember(data === true));
+  }, []);
+  if (member === null) return <div className="min-h-screen bg-[#0e1012]" />;
+  if (!member) return <JoinStaff onDone={() => setMember(true)} />;
   return (
     <SeatsProvider>
       <Shell />

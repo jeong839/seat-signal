@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Lamp, AwayTimeControl, SeatCountControl, StaffGate } from "../components/Chair";
+import { supabase } from "../lib/supabase";
 import { fmtRemain, fmtTime, statusLabel, useSeats } from "../lib/seats";
 
 function beep() {
@@ -71,6 +72,24 @@ function CodeChange() {
         <button type="submit" className="h-10 rounded-lg bg-[#f1efe8] px-4 text-sm font-bold text-[#14171a]">바꾸기</button>
       </form>
       {msg && <p role="status" className="mt-2 text-sm text-[#9aa09b]">{msg}</p>}
+    </section>
+  );
+}
+
+function DeleteAccount() {
+  const [sure, setSure] = useState(false);
+  return (
+    <section className="rounded-2xl bg-[#1d2124] p-4 ring-1 ring-[#2c3236]">
+      <h2 className="mb-1 font-bold">내 계정 삭제</h2>
+      <p className="mb-2 text-xs text-[#9aa09b]">내 이메일과 계정 정보가 지워지고 로그아웃돼요. 되돌릴 수 없어요. 좌석 데이터는 지워지지 않아요.</p>
+      {!sure ? (
+        <button type="button" onClick={() => setSure(true)} className="h-10 rounded-lg bg-[#3a1a18] px-4 text-sm font-bold text-[#ffb3ad]">계정 삭제</button>
+      ) : (
+        <div className="flex gap-2">
+          <button type="button" onClick={async () => { await supabase.rpc("delete_my_account"); sessionStorage.clear(); await supabase.auth.signOut(); }} className="h-10 rounded-lg bg-[#f2564d] px-4 text-sm font-bold text-white">정말 삭제할래요</button>
+          <button type="button" onClick={() => setSure(false)} className="h-10 rounded-lg bg-[#2a3034] px-4 text-sm font-semibold">취소</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -156,6 +175,7 @@ export default function Staff() {
       </section>
       {unlocked && <PinChange />}
       {unlocked && <CodeChange />}
+      <DeleteAccount />
     </div>
   );
 }

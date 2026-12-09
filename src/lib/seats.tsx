@@ -40,6 +40,7 @@ type Ctx = {
 
 const pinMessage: Record<string, string> = {
   bad_pin: "PIN이 맞지 않아요.",
+  not_staff: "직원 인증이 필요해요.",
   locked: "PIN을 여러 번 틀려서 30초 동안 막혀 있어요.",
   invalid: "새 PIN은 숫자 4~8자리여야 해요.",
   in_use: "마지막 번호 의자가 비어 있을 때만 지울 수 있어요.",
@@ -202,7 +203,8 @@ export function SeatsProvider({ children }: { children: ReactNode }) {
           await staffAct((p) => supabase.rpc("confirm_chair", { p_id: id, p_pin: p }));
           return;
         }
-        await act(() => supabase.rpc("tap_chair", { p_id: id }));
+        if (!pin) return;
+        await staffAct((p) => supabase.rpc("tap_chair", { p_id: id, p_pin: p }));
       },
       setDemo: async (on) => {
         setDemoState(on);

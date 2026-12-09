@@ -21,3 +21,4 @@
 - 구글 로그인 버튼은 있으나 구글 키(클라이언트 ID/시크릿)를 Supabase에 넣어야 작동한다. vercel.json에 보안 헤더 추가.
 - 구글 로그인 키를 Supabase에 넣어 켬(구글 클라우드 프로젝트 seat-signal, 테스트 중 상태라 테스트 사용자만 가능). Supabase Site URL은 https://seat-signal-omega.vercel.app 로 설정함.
 - 디자인: shadcn/ui 느낌의 회색(zinc) 어두운 톤, 얇은 테두리, 작은 둥근 모서리. 의자 램프 색(초록·노랑·빨강·파랑)은 그대로.
+- 브라우저 탭: 제목 'seat-signal – 카페 빈자리 한눈에', 신호등 모양 파비콘(public/favicon.svg).

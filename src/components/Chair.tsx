@@ -156,3 +156,31 @@ export function LockNotice() {
     </p>
   );
 }
+
+export function ConfirmAllHolds() {
+  const { chairs, handleAll, unlocked } = useSeats();
+  const [busy, setBusy] = useState(false);
+  const holds = chairs.filter((c) => c.status === "hold").length;
+  const off = holds === 0 || !unlocked || busy;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#3b82f6]/30 bg-[#3b82f6]/10 p-3">
+      <Lamp status="hold" size={18} />
+      <span className="text-sm font-medium">
+        직원 확인 대기 <b className="tabular-nums">{holds}</b>석
+        {holds > 0 && !unlocked && <span className="block text-xs text-[#a1a1aa]">PIN을 풀면 누를 수 있어요.</span>}
+      </span>
+      <button
+        type="button"
+        disabled={off}
+        onClick={async () => {
+          setBusy(true);
+          await handleAll();
+          setBusy(false);
+        }}
+        className="ml-auto h-10 rounded-md bg-[#3b82f6] px-4 text-sm font-semibold text-white hover:bg-[#2563eb] disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {holds > 0 ? `파란불 ${holds}석 한 번에 빈자리로` : "처리할 파란불 없음"}
+      </button>
+    </div>
+  );
+}

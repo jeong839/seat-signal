@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Lamp, LockNotice, SeatMap, StaffGate } from "../components/Chair";
+import { ConfirmAllHolds, Lamp, LockNotice, SeatMap, StaffGate } from "../components/Chair";
 import { useSeats } from "../lib/seats";
 
 export default function Home() {
@@ -67,6 +67,7 @@ export default function Home() {
 
       <section>
         <h2 className="mb-3 text-lg font-bold">매장 좌석도</h2>
+        <div className="mb-3"><ConfirmAllHolds /></div>
         <SeatMap compact />
       </section>
     </div>

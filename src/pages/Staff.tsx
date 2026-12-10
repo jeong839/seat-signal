@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Lamp, AwayTimeControl, SeatCountControl, StaffGate } from "../components/Chair";
+import { ConfirmAllHolds, Lamp, AwayTimeControl, SeatCountControl, StaffGate } from "../components/Chair";
 import { supabase } from "../lib/supabase";
 import { fmtRemain, fmtTime, statusLabel, useSeats } from "../lib/seats";
 
@@ -116,6 +116,8 @@ export default function Staff() {
           <span><span className="font-bold">시간이 지나면 직원이 확인한 뒤 빈자리로 바꾸기</span><span className="block text-xs text-[#a1a1aa]">끄면 시간이 지나는 즉시 초록불이 돼요.</span></span>
         </label>
       </StaffGate>
+
+      <ConfirmAllHolds />
 
       <section className="rounded-xl bg-[#0f0f12] p-4 ring-1 ring-[#27272a]">
         <div className="mb-2 flex flex-wrap items-center gap-2">
